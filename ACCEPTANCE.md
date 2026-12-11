@@ -7,14 +7,14 @@
 ## 赛事要求（据调研 brief，报名后须在群里逐项确认）
 
 - [] 飞书报名表填写（Victor 本人）
-- [] GitHub 登录 MoonBit365（Victor 本人账号 feng60-netizen）
+- [] GitHub 登录 MoonBit365（Victor 本人账号 yangrixu44-boop）
 - [] 加参赛群并改昵称（Victor 本人）
 - [] 确认 12 月赛季截止/验收日期（官方未写死，群里问）
 - [] 确认 500 元到账方式（官方未公布，群里问）
 - [x] MoonBit 为主语言
 - [x] AI 生成代码允许，须能解释技术选择（README「Technical choices」一节）
 - [x] 持续提交记录体现过程（本地 git 多次提交，推送后保留历史）
-- [] 公开 GitHub 仓库（等 Victor 报名后，用他本人账号推送；现在只建本地仓库，未发布）
+- [x] 公开 GitHub 仓库：https://github.com/yangrixu44-boop/moonbit-jsonpath（2026-12-11 已推送）
 
 ## 已完成（Muse，本地）
 
@@ -34,8 +34,8 @@
 
 1. 飞书报名表 + GitHub 登录 MoonBit365 + 加群改昵称。
 2. 12 月赛季截止/验收日期、500 元到账方式、提交入口/格式。
-3. 把本地仓库推到他本人 GitHub（feng60-netizen）公开仓库；
-如需改模块名/仓库名，推送前改 `moon.mod` 的 `name` 与 README 导入示例。
+3. 代码已推到他本人 GitHub（yangrixu44-boop）公开仓库，模块名已同步为
+`yangrixu44-boop/jsonpath`（`moon.mod`、README、示例导入一致）。
 4. 在提交入口交仓库链接，等验收；验收意见回来后 Muse 负责改代码。
 
 ## 风险
