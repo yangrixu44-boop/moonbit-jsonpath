@@ -12,4 +12,4 @@ keywords = [ "jsonpath", "json", "query" ]
 
 preferred_target = "wasm"
 
-description = "A small JSONPath query library for MoonBit: parse and evaluate a practical subset of JSONPath over core Json values."
+description = "MoonBit 小型 JSONPath 查询库：解析并求值实用的 JSONPath 子集，作用于核心库 Json 值。"

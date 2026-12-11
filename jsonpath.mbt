@@ -1,34 +1,34 @@
 ///|
-/// moonbit-jsonpath: a small JSONPath query library for MoonBit.
+/// moonbit-jsonpath：一个用 MoonBit 写的小型 JSONPath 查询库。
 ///
-/// Supported subset (RFC 9535 inspired, deliberately practical):
-/// - `$`                 root
-/// - `.name`             child member
-/// - `['name']` / `["name"]` bracket child member
-/// - `[n]`               array index (negative counts from the end)
-/// - `.*` / `[*]`        wildcard: all members / elements
-/// - `..name`            recursive descent, then child member
-/// - `..*`               recursive descent, all descendants
-/// - `[start:end:step]`  array slice (any part optional, negatives allowed)
-/// - `[?(@.price < 10)]` filter over array elements / object members:
-///   existence `@.a.b`, and comparisons `== != < <= > >=` against a
-///   string, number, `true`, `false` or `null` literal.
+/// 支持的子集（参考 RFC 9535，有意保持实用）：
+/// - `$`                 根文档
+/// - `.name`             子成员
+/// - `['name']` / `["name"]` bracket 子成员
+/// - `[n]`               数组下标（负数从末尾数起）
+/// - `.*` / `[*]`        通配：全部成员 / 全部元素
+/// - `..name`            recursive descent, then 子成员
+/// - `..*`               递归下降，全部后代
+/// - `[start:end:step]`  数组切片（三部分都可省略，可用负数）
+/// - `[?(@.price < 10)]` 对数组元素 / 对象成员的过滤：
+///   存在性 `@.a.b`，以及与字符串、数字、`true`、`false` 或 `null`
+///   字面量的比较 `== != < <= > >=`。
 ///
-/// Design choices:
-/// - Pure functions, no external dependencies; values are core `@json.Json`.
-/// - Parsing and evaluation are separate: parse once, evaluate many times.
-/// - Evaluation never raises: a segment that does not apply to a value
-///   simply contributes no results (standard JSONPath nodelist semantics).
-/// - Results keep document order. Object member order follows the core
-///   `Map` iteration order.
+/// 设计选择：
+/// - 纯函数，无外部依赖；值用核心库 `@json.Json`。
+/// - 解析与求值分离：解析一次，多次求值。
+/// - 求值永不抛错：不适用于某个值的段
+///   只是不产生结果（标准 JSONPath 节点列表语义）。
+/// - 结果保持文档顺序。对象成员顺序遵循核心库
+///   `Map` 的迭代顺序。
 
 ///|
-/// One step of a parsed JSONPath query.
+/// 已解析 JSONPath 查询的一步（一段）。
 #derive(Eq, Debug)
 pub(all) enum Segment {
   /// `.name` or `['name']`
   Child(String)
-  /// `[n]`, negative counts from the end of an array.
+  /// `[n]`，负数从数组末尾数起。
   Index(Int32)
   /// `.*` or `[*]`
   Wildcard
@@ -36,14 +36,14 @@ pub(all) enum Segment {
   RecursiveChild(String)
   /// `..*`
   RecursiveWildcard
-  /// `[start:end:step]`, each part optional.
+  /// `[start:end:step]`，三部分都可省略。
   Slice(Int32?, Int32?, Int32?)
   /// `[?(...)]`
   Filter(FilterExpr)
 }
 
 ///|
-/// A literal on the right-hand side of a filter comparison.
+/// 过滤比较右侧的字面量。
 #derive(Eq, Debug)
 pub(all) enum Literal {
   Str(String)
@@ -53,7 +53,7 @@ pub(all) enum Literal {
 }
 
 ///|
-/// Comparison operators usable in filters.
+/// 过滤中可用的比较运算符。
 #derive(Eq, Debug)
 pub(all) enum CmpOp {
   Eq
@@ -65,9 +65,9 @@ pub(all) enum CmpOp {
 }
 
 ///|
-/// A filter expression: `@.a.b` existence, or `@.a.b <op> literal`.
-/// The path is relative to the candidate element; an empty path is `@`
-/// itself (for example `[?(@ > 3)]` over an array of numbers).
+/// 过滤表达式：`@.a.b` 存在性，或 `@.a.b <op> 字面量`。
+/// 路径相对于候选元素；空路径就是 `@`
+/// 本身（例如对数字数组用 `[?(@ > 3)]`）。
 #derive(Eq, Debug)
 pub(all) enum FilterExpr {
   Exists(Array[String])
@@ -75,29 +75,29 @@ pub(all) enum FilterExpr {
 }
 
 ///|
-/// A parsed JSONPath query: an ordered list of segments applied to `$`.
+/// 已解析的 JSONPath 查询：作用于 `$` 的有序段列表。
 #derive(Debug)
 pub struct Query {
   segments : Array[Segment]
 }
 
 ///|
-/// Raised by `parse_query` when the query text is not valid in the
-/// supported subset. Carries a human-readable message and the character
-/// offset at which parsing failed.
+/// 查询文本在支持子集内不合法时由 `parse_query` 抛出。
+/// 带可读消息和解析失败处的字符偏移。
+/// （见上一行）
 #derive(Debug)
 pub suberror QueryError {
   Invalid(String, Int32)
 }
 
 ///|
-/// Number of segments in a parsed query (`$` alone has zero).
+/// 已解析查询的段数（只有 `$` 时为零）。
 pub fn Query::length(self : Query) -> Int32 {
   self.segments.length()
 }
 
 // ---------------------------------------------------------------------------
-// Parser
+// 解析器
 // ---------------------------------------------------------------------------
 
 ///|
@@ -162,7 +162,7 @@ fn Parser::skip_space(self : Parser) -> Unit {
 }
 
 ///|
-/// Parse a bare member name after `.` or `..`.
+/// 解析 `.` 或 `..` 后面的裸成员名。
 fn Parser::parse_name(self : Parser) -> String raise QueryError {
   let start = self.pos
   match self.peek() {
@@ -176,8 +176,8 @@ fn Parser::parse_name(self : Parser) -> String raise QueryError {
 }
 
 ///|
-/// Parse a quoted string inside brackets; supports the usual backslash
-/// escapes (`\'`, `\"`, `\\`, `\/`, `\n`, `\t`, `\r`, `\b`, `\f`).
+/// 解析方括号内的引号字符串；支持常见的反斜杠
+/// 转义（`\'`、`\"`、`\\`、`\/`、`\n`、`\t`、`\r`、`\b`、`\f`）。
 fn Parser::parse_quoted(self : Parser) -> String raise QueryError {
   let quote = match self.bump() {
     Some(q) if q == '\'' || q == '"' => q
@@ -208,7 +208,7 @@ fn Parser::parse_quoted(self : Parser) -> String raise QueryError {
 }
 
 ///|
-/// Parse an optionally negative integer.
+/// 解析可带负号的整数。
 fn Parser::parse_int(self : Parser) -> Int32 raise QueryError {
   self.skip_space()
   let mut sign = 1
@@ -230,7 +230,7 @@ fn Parser::parse_int(self : Parser) -> Int32 raise QueryError {
 }
 
 ///|
-/// Parse a number literal (integer or decimal) for filter comparisons.
+/// 解析过滤比较用的数字字面量（整数或小数）。
 fn Parser::parse_number(self : Parser) -> Double raise QueryError {
   self.skip_space()
   let start = self.pos
@@ -253,7 +253,7 @@ fn Parser::parse_number(self : Parser) -> Double raise QueryError {
     self.fail("expected a number")
   }
   let text = String::from_array(self.chars[start:self.pos])
-  // Reuse the core JSON parser for exact number semantics.
+  // 复用核心库 JSON 解析器，保证数字语义精确。
   let parsed = @json.parse(text) catch { _ => @json.Json::null() }
   match parsed {
     @json.Json::Number(n, ..) => n
@@ -265,7 +265,7 @@ fn Parser::parse_number(self : Parser) -> Double raise QueryError {
 }
 
 ///|
-/// Parse `@` optionally followed by `.a.b` inside a filter.
+/// 解析过滤内部的 `@`，后面可跟 `.a.b`。
 fn Parser::parse_relative_path(self : Parser) -> Array[String] raise QueryError {
   self.skip_space()
   if self.bump() != Some('@') {
@@ -283,11 +283,11 @@ fn Parser::parse_relative_path(self : Parser) -> Array[String] raise QueryError 
 }
 
 ///|
-/// Parse the inside of `[?( ... )]`, after `?(` has been consumed.
+/// 解析 `[?( ... )]` 的内部，此时 `?(` 已消费。
 fn Parser::parse_filter(self : Parser) -> FilterExpr raise QueryError {
   let path = self.parse_relative_path()
   self.skip_space()
-  // Existence form: [?(@.a.b)]
+  // 存在性形式：[?(@.a.b)]
   if self.peek() == Some(')') {
     self.pos += 1
     return Exists(path)
@@ -327,7 +327,7 @@ fn Parser::parse_filter(self : Parser) -> FilterExpr raise QueryError {
     Some(c) if c == '\'' || c == '"' => Str(self.parse_quoted())
     Some(c) if is_digit(c) || c == '-' => Num(self.parse_number())
     Some(_) => {
-      // Bare word literals: true / false / null.
+      // 裸词字面量：true / false / null。
       let word = self.parse_name()
       match word {
         "true" => Bool(true)
@@ -352,7 +352,7 @@ fn Parser::parse_filter(self : Parser) -> FilterExpr raise QueryError {
 }
 
 ///|
-/// Parse one bracket segment: `[...]`; `[` already consumed.
+/// 解析一个方括号段 `[...]`；`[` 已消费。
 fn Parser::parse_bracket(self : Parser) -> Segment raise QueryError {
   self.skip_space()
   let segment : Segment = match self.peek() {
@@ -369,7 +369,7 @@ fn Parser::parse_bracket(self : Parser) -> Segment raise QueryError {
     }
     Some(c) if c == '\'' || c == '"' => Child(self.parse_quoted())
     _ => {
-      // Index or slice: [n], [start:end], [start:end:step], [:end], ...
+      // 下标或切片：[n]、[start:end]、[start:end:step]、[:end] 等
       let mut first : Int32? = None
       self.skip_space()
       if self.peek() != Some(':') {
@@ -412,12 +412,12 @@ fn Parser::parse_bracket(self : Parser) -> Segment raise QueryError {
 }
 
 ///|
-/// Parse a JSONPath query in the supported subset.
+/// 解析支持子集内的 JSONPath 查询。
 ///
-/// Examples: `$`, `$.store.book[0].title`, `$..author`,
+/// 示例：`$`、`$.store.book[0].title`、`$..author`、
 /// `$.store.book[?(@.price < 10)]`, `$.items[1:3]`.
 ///
-/// Raises `QueryError` with the failing character offset on invalid input.
+/// 输入不合法时抛出 `QueryError`，带失败处的字符偏移。
 pub fn parse_query(text : String) -> Query raise QueryError {
   let chars : Array[Char] = []
   for c in text {

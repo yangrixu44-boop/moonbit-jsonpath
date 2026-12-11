@@ -1,11 +1,11 @@
 ///|
-/// Evaluation of parsed JSONPath queries over core `@json.Json` values.
-/// Evaluation never raises: segments that do not apply to a value
-/// contribute no results, matching JSONPath nodelist semantics.
+/// 对核心库 `@json.Json` 值求值已解析的 JSONPath 查询。
+/// 求值永不抛错：不适用于某个值的段
+/// 不产生结果，符合 JSONPath 节点列表语义。
 
 ///|
-/// All direct children of a value: object members or array elements.
-/// Scalars have no children.
+/// 一个值的全部直接子节点：对象成员或数组元素。
+/// 标量没有子节点。
 fn children(value : @json.Json) -> Array[@json.Json] {
   match value {
     @json.Json::Array(items) => items.copy()
@@ -21,7 +21,7 @@ fn children(value : @json.Json) -> Array[@json.Json] {
 }
 
 ///|
-/// The value itself plus every descendant, in document (pre-order) order.
+/// 值本身加上全部后代，按文档（前序）顺序。
 fn self_and_descendants(value : @json.Json, out : Array[@json.Json]) -> Unit {
   out.push(value)
   for child in children(value) {
@@ -30,8 +30,8 @@ fn self_and_descendants(value : @json.Json, out : Array[@json.Json]) -> Unit {
 }
 
 ///|
-/// Look up a relative filter path (`@.a.b`) inside a candidate value.
-/// Returns `None` when any step is missing or not an object.
+/// 在候选值内部查找相对过滤路径（`@.a.b`）。
+/// 任一步缺失或不是对象时返回 `None`。
 fn lookup_path(value : @json.Json, path : Array[String]) -> @json.Json? {
   let mut current = value
   for name in path {
@@ -48,10 +48,10 @@ fn lookup_path(value : @json.Json, path : Array[String]) -> @json.Json? {
 }
 
 ///|
-/// Three-way comparison of a JSON value against a filter literal.
-/// Returns `None` when the two are not comparable (different kinds,
-/// or ordering applied to booleans/null); equality of different kinds
-/// is handled by the caller.
+/// JSON 值与过滤字面量的三路比较。
+/// 两者不可比时返回 `None`（种类不同，
+/// 或对布尔/null 做大小比较）；不同种类的相等判断
+/// 由调用方处理。
 fn compare_literal(value : @json.Json, literal : Literal) -> Int32? {
   match (value, literal) {
     (@json.Json::Number(n, ..), Num(m)) =>
@@ -80,7 +80,7 @@ fn compare_literal(value : @json.Json, literal : Literal) -> Int32? {
 }
 
 ///|
-/// Does a candidate element satisfy a filter expression?
+/// 候选元素是否满足过滤表达式？
 fn matches_filter(value : @json.Json, expr : FilterExpr) -> Bool {
   match expr {
     Exists(path) => lookup_path(value, path) is Some(_)
@@ -90,7 +90,7 @@ fn matches_filter(value : @json.Json, expr : FilterExpr) -> Bool {
         Some(found) =>
           match compare_literal(found, literal) {
             None =>
-              // Different kinds: only `!=` holds.
+              // 种类不同：只有 `!=` 成立。
               op is Ne
             Some(cmp) =>
               match op {
@@ -107,7 +107,7 @@ fn matches_filter(value : @json.Json, expr : FilterExpr) -> Bool {
 }
 
 ///|
-/// Normalise a slice bound against an array length.
+/// 按数组长度规范化切片边界。
 fn slice_bound(bound : Int32?, length : Int32, default : Int32) -> Int32 {
   match bound {
     None => default
@@ -124,7 +124,7 @@ fn slice_bound(bound : Int32?, length : Int32, default : Int32) -> Int32 {
 }
 
 ///|
-/// Apply one segment to a nodelist, producing the next nodelist.
+/// 把一段作用到节点列表上，生成下一个节点列表。
 fn apply_segment(
   nodes : Array[@json.Json],
   segment : Segment,
@@ -172,7 +172,7 @@ fn apply_segment(
       RecursiveWildcard => {
         let all : Array[@json.Json] = []
         self_and_descendants(node, all)
-        // Skip the node itself; `..*` selects descendants only.
+        // 跳过节点本身；`..*` 只选后代。
         for i = 1; i < all.length(); i = i + 1 {
           out.push(all[i])
         }
@@ -191,7 +191,7 @@ fn apply_segment(
                 i += stride
               }
             } else if stride < 0 {
-              // Negative step walks backwards; bounds clamp to the array.
+              // 负步长向后走；边界钳制在数组范围内。
               let from = match start {
                 None => length - 1
                 Some(n) if n < 0 => length + n
@@ -210,7 +210,7 @@ fn apply_segment(
                 i += stride
               }
             }
-            // step == 0 selects nothing (avoids an infinite loop).
+            // 步长为 0 时不选任何元素（避免死循环）。
           }
           _ => ()
         }
@@ -226,8 +226,8 @@ fn apply_segment(
 }
 
 ///|
-/// Evaluate a parsed query against a document, returning the nodelist
-/// of matched values in document order (possibly empty).
+/// 对文档求值已解析的查询，返回匹配值的节点列表，
+/// 按文档顺序排列（可能为空）。
 pub fn Query::eval(self : Query, document : @json.Json) -> Array[@json.Json] {
   let mut nodes : Array[@json.Json] = [document]
   for segment in self.segments {
@@ -240,7 +240,7 @@ pub fn Query::eval(self : Query, document : @json.Json) -> Array[@json.Json] {
 }
 
 ///|
-/// Parse and evaluate a query in one call.
+/// 一次调用完成解析和求值。
 pub fn query(
   document : @json.Json,
   path : String,
@@ -249,7 +249,7 @@ pub fn query(
 }
 
 ///|
-/// First match of a query, or `None` when the nodelist is empty.
+/// 查询的第一个匹配，节点列表为空时为 `None`。
 pub fn query_first(
   document : @json.Json,
   path : String,
@@ -263,8 +263,8 @@ pub fn query_first(
 }
 
 ///|
-/// Convenience: parse a JSON document and a query, returning each match
-/// stringified. Raises on invalid JSON or an invalid query.
+/// 便捷函数：解析 JSON 文档和查询，把每个匹配
+/// 转成字符串返回。JSON 或查询不合法时抛错。
 pub fn query_string(
   document_text : String,
   path : String,

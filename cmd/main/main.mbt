@@ -1,6 +1,6 @@
 ///|
-/// Runnable example: query a small bookstore document three ways.
-/// Run from the project root with `moon run cmd/main`.
+/// 可运行示例：用三种方式查询一个小书店文档。
+/// 在项目根目录用 `moon run cmd/main` 运行。
 fn main {
   let doc =
     #|{"store":{"book":[

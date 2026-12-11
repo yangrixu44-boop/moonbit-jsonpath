@@ -12,7 +12,7 @@
 - [] 确认 12 月赛季截止/验收日期（官方未写死，群里问）
 - [] 确认 500 元到账方式（官方未公布，群里问）
 - [x] MoonBit 为主语言
-- [x] AI 生成代码允许，须能解释技术选择（README「Technical choices」一节）
+- [x] AI 生成代码允许，须能解释技术选择（README「技术选择」一节）
 - [x] 持续提交记录体现过程（本地 git 多次提交，推送后保留历史）
 - [x] 公开 GitHub 仓库：https://github.com/yangrixu44-boop/moonbit-jsonpath（2026-12-11 已推送）
 
@@ -26,7 +26,7 @@
 - 无外部依赖，只用 core `@json.Json`
 - [x] 测试：`jsonpath_test.mbt` 10 个测试，`moon test` 10/10 通过
 （解析、求值、通配、递归、切片、过滤、转义、错误用例、空结果）
-- [x] README：安装、支持语法表、3 个示例、API 表、语义说明、技术选择
+- [x] README（中文）：安装、支持语法表、3 个示例、API 表、语义说明、技术选择
 - [x] 可运行示例：`cmd/main`，`moon run cmd/main` 输出已验证
 - [x] LICENSE（MIT）、.gitignore、moon.mod / moon.pkg
 
@@ -42,5 +42,4 @@
 
 - 截止日期官方未写死：报名后第一时间在群里确认，别错过验收窗口。
 - 500 元是验收奖不是排名奖：小而完整的项目通过概率高，但不保证。
-- 模块名暂定 `victor/jsonpath`，与 Victor 的 MoonBit/GitHub 账号名不一致时，
-推送前需同步修改（`moon.mod`、README、`cmd/main/moon.pkg`、测试里的 `@jsonpath`）。
+- 模块名已同步为 `yangrixu44-boop/jsonpath`，与 GitHub 账号一致。

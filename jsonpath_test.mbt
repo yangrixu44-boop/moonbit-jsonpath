@@ -1,6 +1,6 @@
 ///|
-/// Tests for moonbit-jsonpath. The bookstore document is the classic
-/// JSONPath example shape, written out here as a test fixture.
+/// moonbit-jsonpath 的测试。书店文档是经典的
+/// JSONPath 示例结构，在这里写成测试夹具。
 
 ///|
 let bookstore : String =
@@ -28,7 +28,7 @@ fn run(path : String) -> String raise {
 }
 
 ///|
-test "root and child access" {
+test "根文档 and child access" {
   inspect(run("$.expensive"), content="10")
   inspect(run("$.store.bicycle.color"), content="\"red\"")
   inspect(run("$['store']['bicycle']['price']"), content="399")
