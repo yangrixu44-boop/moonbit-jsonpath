@@ -1,0 +1,69 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "victor/moonbit-jsonpath"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn parse_query(String) -> Query raise QueryError
+
+pub fn query(@json.Json, String) -> Array[@json.Json] raise QueryError
+
+pub fn query_first(@json.Json, String) -> @json.Json? raise QueryError
+
+pub fn query_string(String, String) -> Array[String] raise
+
+// Errors
+#derive(@debug.Debug)
+pub suberror QueryError {
+  Invalid(String, Int32)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum CmpOp {
+  Eq
+  Ne
+  Lt
+  Le
+  Gt
+  Ge
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FilterExpr {
+  Exists(Array[String])
+  Compare(Array[String], CmpOp, Literal)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Literal {
+  Str(String)
+  Num(Double)
+  Bool(Bool)
+  Null
+}
+
+#derive(@debug.Debug)
+pub struct Query {
+  segments : Array[Segment]
+}
+pub fn Query::eval(Self, @json.Json) -> Array[@json.Json]
+pub fn Query::length(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Segment {
+  Child(String)
+  Index(Int32)
+  Wildcard
+  RecursiveChild(String)
+  RecursiveWildcard
+  Slice(Int32?, Int32?, Int32?)
+  Filter(FilterExpr)
+}
+
+// Type aliases
+
+// Traits

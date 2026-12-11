@@ -1,0 +1,5 @@
+import {
+  "yangrixu44-boop/jsonpath",
+}
+
+pkgtype(kind: "executable")
