@@ -1,0 +1,21 @@
+modules:
+  jira:issuePanel:
+    - key: context-triage-panel
+      resource: main
+      resolver:
+        function: resolver
+      title: Context Triage
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: build
+app:
+  id: ari:cloud:ecosystem::app/28d68734-f090-4b34-be58-75daf5d97904
+  runtime:
+    name: nodejs22.x
+permissions:
+  scopes:
+    - read:jira-work
